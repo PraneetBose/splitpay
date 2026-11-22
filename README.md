@@ -38,13 +38,18 @@
 
 ## 📲 Quick APK Download
 
-You can download and test the latest compiled Android APK directly:
+You can download and install the latest compiled Android APK directly onto your phone:
 
 <div align="center">
 
-[![Download APK](https://img.shields.io/badge/Download-SplitPay.apk%20(v1.0.0)--Android?style=for-the-badge&logo=android&logoColor=white&color=2ea44f)](SplitPay.apk)
+<a href="https://github.com/PraneetBose/splitpay/raw/main/SplitPay.apk">
+  <img src="https://img.shields.io/badge/Download_APK-SplitPay_v1.0.0_(7.5_MB)-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download SplitPay APK" />
+</a>
 
-*Or grab the release package from the [GitHub Releases](releases) page.*
+<br/><br/>
+
+📦 **[👉 Click Here to Download SplitPay.apk (Direct 1-Tap Download)](https://github.com/PraneetBose/splitpay/raw/main/SplitPay.apk)**  
+🔖 *Or browse releases and tags on the [GitHub Releases](https://github.com/PraneetBose/splitpay/releases) page.*
 
 </div>
 
