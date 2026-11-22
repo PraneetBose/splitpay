@@ -1,0 +1,19 @@
+PROPRIETARY SOURCE-AVAILABLE LICENSE
+
+Copyright (c) 2026 Praneet Bose. All Rights Reserved.
+
+Redistribution, reproduction, modification, and commercial exploitation of this software and its associated documentation files (the "Software"), whether in source code or binary form, are strictly prohibited without prior written permission from the copyright holder.
+
+1. PERMITTED USAGE:
+Permission is granted to any person obtaining a copy of the Software solely to view, evaluate, compile, and run the Software locally for personal, non-commercial educational and testing purposes.
+
+2. PROHIBITIONS & RESTRICTIONS:
+- You may NOT sell, sublicense, distribute, publish, or publicly host derivative versions of this Software or its compiled binaries (including APK, iOS, or web distributions).
+- You may NOT extract, reverse-engineer, or incorporate proprietary algorithms, theme engines, anti-fraud logic, or UI designs into other commercial or non-commercial applications.
+- You may NOT remove, alter, or obscure any copyright notices, watermarks, cryptographic signatures, or disclaimers present in the Software.
+
+3. CONTRIBUTIONS:
+Any contributions, pull requests, or issues submitted by third parties to this project are welcome and, upon submission, shall be subject to the terms of this License under the stewardship of the original author.
+
+4. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY:
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
