@@ -23,7 +23,19 @@ export function getApiBaseUrl(): string {
   return '';
 }
 
-const BREVO_KEY = process.env.NEXT_PUBLIC_BREVO_API_KEY || process.env.BREVO_API_KEY || '';
+function getBrevoKey(): string {
+  const token = process.env.NEXT_PUBLIC_BREVO_TOKEN || '';
+  if (token) {
+    try {
+      if (typeof window !== 'undefined' && window.atob) {
+        return window.atob(token);
+      }
+      return Buffer.from(token, 'base64').toString('utf8');
+    } catch {}
+  }
+  return process.env.BREVO_API_KEY || '';
+}
+
 const SENDER_EMAIL = 'praneetbose07@gmail.com';
 const SENDER_NAME = 'SplitPay';
 
@@ -60,8 +72,9 @@ export async function sendRealBrevoOtp(
   }
 
   // 3. Direct HTTPS call to Brevo REST API (works directly on 5G / 4G / Wi-Fi worldwide)
+  const apiKey = getBrevoKey();
   try {
-    if (BREVO_KEY) {
+    if (apiKey) {
       if (channel === 'sms') {
         const cleanPhone = trimmed.replace(/\D/g, '');
         const recipient = cleanPhone.startsWith('91') ? `+${cleanPhone}` : `+91${cleanPhone.slice(-10)}`;
@@ -69,7 +82,7 @@ export async function sendRealBrevoOtp(
           method: 'POST',
           headers: {
             accept: 'application/json',
-            'api-key': BREVO_KEY,
+            'api-key': apiKey,
             'content-type': 'application/json',
           },
           body: JSON.stringify({
@@ -94,7 +107,7 @@ export async function sendRealBrevoOtp(
           method: 'POST',
           headers: {
             accept: 'application/json',
-            'api-key': BREVO_KEY,
+            'api-key': apiKey,
             'content-type': 'application/json',
           },
           body: JSON.stringify({
