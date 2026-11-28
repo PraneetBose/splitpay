@@ -43,17 +43,22 @@ You can download and install the latest compiled Android APK directly onto your 
 <div align="center">
 
 <a href="https://github.com/PraneetBose/splitpay/raw/main/SplitPay.apk">
-  <img src="https://img.shields.io/badge/Download_APK-SplitPay_v1.0.0_(7.5_MB)-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download SplitPay APK" />
+  <img src="https://img.shields.io/badge/Download_APK-SplitPay_v1.0.0_Release-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download SplitPay APK" />
 </a>
 
 <br/><br/>
 
 📦 **[👉 Click Here to Download SplitPay.apk (Direct 1-Tap Download)](https://github.com/PraneetBose/splitpay/raw/main/SplitPay.apk)**  
-🔖 *Or browse releases and tags on the [GitHub Releases](https://github.com/PraneetBose/splitpay/releases) page.*
+🔖 *Or grab the release package from the [GitHub Releases](https://github.com/PraneetBose/splitpay/releases) page.*
 
 </div>
 
-> **Installation Note:** Because this is an independently compiled build, Android will ask you to allow *"Install unknown apps"* for your browser or file manager. Enable it to install the APK.
+> [!TIP]
+> **Smooth Installation Guide (Handling Play Protect):**
+> Because this APK is distributed directly outside the Google Play Store, Android scans direct APK downloads with Google Play Protect:
+> 1. When prompted *"For your security, your phone is not allowed to install unknown apps from this source"*, tap **Settings** and enable **"Allow from this source"**.
+> 2. If Play Protect displays *"Blocked by Play Protect"* or *"Unrecognized app"*, tap **More details** ➔ **Install anyway**.  
+> SplitPay is digitally signed with an RSA-2048 Release Key and contains **zero ads, zero trackers, and zero telemetry**.
 
 ---
 

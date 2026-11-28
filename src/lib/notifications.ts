@@ -42,7 +42,7 @@ export function playNotificationSound() {
 export async function requestNotificationPermission(): Promise<boolean> {
   let granted = false;
 
-  // A. Native Capacitor Local Notifications Permission
+  // A. Native Capacitor Local Notifications Permission & Channel Setup
   try {
     const permStatus = await LocalNotifications.checkPermissions();
     if (permStatus.display === 'granted') {
@@ -50,6 +50,23 @@ export async function requestNotificationPermission(): Promise<boolean> {
     } else {
       const req = await LocalNotifications.requestPermissions();
       if (req.display === 'granted') granted = true;
+    }
+
+    // Configure High-Priority Android Notification Channel (heads-up banner + lock screen visibility)
+    try {
+      await LocalNotifications.createChannel({
+        id: 'splitpay-alerts',
+        name: 'SplitPay Instant Alerts',
+        description: 'Instant settlement, money request, and group chat notifications',
+        importance: 5, // Android IMPORTANCE_HIGH (makes sound, vibrates, shows heads-up banner)
+        visibility: 1, // Android VISIBILITY_PUBLIC (shows full notification content on lock screen)
+        sound: 'notification.wav',
+        vibration: true,
+        lights: true,
+        lightColor: '#FFB800',
+      });
+    } catch (chanErr) {
+      console.warn('[NotificationChannel Setup]', chanErr);
     }
   } catch {
     // Not running inside native Capacitor bridge
@@ -107,8 +124,10 @@ export async function dispatchAppNotification({
           id,
           title,
           body: message,
+          channelId: 'splitpay-alerts',
           sound: 'notification.wav',
           extra: { linkUrl, type },
+          schedule: { at: new Date(Date.now() + 50) },
         },
       ],
     });

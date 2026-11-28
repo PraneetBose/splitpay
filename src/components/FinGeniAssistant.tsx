@@ -25,6 +25,7 @@ export function FinGeniAssistant({ profile, pendingRequests }: FinGeniAssistantP
   const [messages, setMessages] = useState<Message[]>([]);
   const { triggerHaptic, preferences } = useTheme();
   const chatBottomRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Initialize welcoming message
   useEffect(() => {
@@ -43,7 +44,12 @@ export function FinGeniAssistant({ profile, pendingRequests }: FinGeniAssistantP
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
-        chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+        if (chatContainerRef.current) {
+          chatContainerRef.current.scrollTo({
+            top: chatContainerRef.current.scrollHeight,
+            behavior: 'smooth',
+          });
+        }
       }, 100);
     }
   }, [isOpen, messages]);
@@ -305,7 +311,10 @@ export function FinGeniAssistant({ profile, pendingRequests }: FinGeniAssistantP
             </div>
 
             {/* Chat Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin scrollbar-thumb-white/10">
+            <div
+              ref={chatContainerRef}
+              className="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin scrollbar-thumb-white/10"
+            >
               {messages.map((m) => (
                 <div
                   key={m.id}

@@ -17,8 +17,11 @@ const config: CapacitorConfig = {
     ],
   },
   plugins: {
-    App: {
-      urlScheme: 'splitpay',
+    App: {},
+    LocalNotifications: {
+      smallIcon: 'ic_stat_icon_config_sample',
+      iconColor: '#FFB800',
+      sound: 'notification.wav',
     },
     Haptics: {},
     StatusBar: {

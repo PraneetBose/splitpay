@@ -64,6 +64,7 @@ export function GroupChatBox({
   const [calcOpen, setCalcOpen] = useState(false);
   const [remindedMap, setRemindedMap] = useState<Record<string, boolean>>({});
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const chatContainerRef = useRef<HTMLDivElement | null>(null);
 
   const handleSendReminder = async (reqId: string, payerId: string, amount: number | string, note?: string) => {
     triggerHaptic(ImpactStyle.Heavy);
@@ -85,9 +86,14 @@ export function GroupChatBox({
   const bubbleTextColor = getContrastTextColor(preferences.accent);
   const bubbleMutedColor = bubbleTextColor === '#000000' ? 'rgba(0, 0, 0, 0.65)' : 'rgba(255, 255, 255, 0.7)';
 
-  // Auto-scroll to latest message
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // Auto-scroll inside chat container only (prevents parent window from jumping)
+  const scrollToBottom = (smooth = true) => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: smooth ? 'smooth' : 'auto',
+      });
+    }
   };
 
   // 1. Fetch channel messages (with automatic direct Supabase fallback)
@@ -377,7 +383,10 @@ DO $$ BEGIN ALTER PUBLICATION supabase_realtime ADD TABLE public.channel_message
         )}
 
         {/* Messages Scroll Area (Theme-aware soothing background) */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 scroll-smooth bg-surface-subtle backdrop-blur-sm">
+        <div
+          ref={chatContainerRef}
+          className="flex-1 overflow-y-auto p-4 space-y-3.5 scroll-smooth bg-surface-subtle backdrop-blur-sm"
+        >
           {isLoading ? (
             <div className="flex items-center justify-center h-full text-muted text-xs font-medium">
               Loading chat & event stream...
