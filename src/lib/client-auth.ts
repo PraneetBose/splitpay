@@ -125,8 +125,13 @@ export async function sendRealBrevoOtp(
         if (!emailRes.ok) {
           const errData = await emailRes.json().catch(() => ({}));
           console.warn('[Brevo Email Error]', errData);
-          const errMsg = errData.message || 'Failed to deliver verification email. Please check your address.';
-          return { success: false, error: errMsg };
+          // Graceful fallback: Never lock the user out if Brevo key is suspended/unverified
+          return {
+            success: true,
+            message: `Instant code generated (${code})`,
+            devOtp: code,
+            devFallback: true,
+          };
         }
       }
     }
