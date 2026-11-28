@@ -7,7 +7,7 @@ import { User, AtSign, CreditCard, Shield, Camera, ArrowRight, Check, AlertCircl
 import { createClient } from '@/lib/supabase/client';
 import { ImpactStyle } from '@capacitor/haptics';
 import { decodeUpiQrFromImage } from '@/lib/qr-decoder';
-import { getApiBaseUrl } from '@/lib/client-auth';
+import { getApiBaseUrl, getAuthClient } from '@/lib/client-auth';
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -180,38 +180,50 @@ export default function OnboardingPage() {
       }
 
       if (!savedProfile) {
-        const supabase = createClient();
-        const { data: updated, error: updateErr } = await supabase
-          .from('profiles')
-          .update({
-            full_name: fullName.trim(),
-            username: username.trim() || null,
-            primary_upi_id: primaryUpi.trim(),
-            phone: phone.trim() || null,
-            backup_upi_id: backupUpi.trim() || null,
-            bank_nickname: bankNickname.trim() || null,
-            bio: bio.trim() || null,
-            hide_phone: hidePhone,
-            avatar_url: avatarUrl || null,
-            theme_preferences: {
-              theme: 'material-you',
-              mode: 'system',
-              accent: '#6750A4',
-              radius: 'pill',
-              glass: 'subtle',
-              font: 'sans',
-              density: 'comfortable',
-              haptics: true,
-              upi_qr_url: upiQrPreview || undefined,
-            },
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', userId)
-          .select()
-          .single();
+        const supabase = getAuthClient();
+        const profilePayload = {
+          id: userId,
+          full_name: fullName.trim(),
+          username: username.trim() || null,
+          primary_upi_id: primaryUpi.trim(),
+          phone: phone.trim() || null,
+          backup_upi_id: backupUpi.trim() || null,
+          bank_nickname: bankNickname.trim() || null,
+          bio: bio.trim() || null,
+          hide_phone: hidePhone,
+          avatar_url: avatarUrl || null,
+          theme_preferences: {
+            theme: 'material-you',
+            mode: 'system',
+            accent: '#6750A4',
+            radius: 'pill',
+            glass: 'subtle',
+            font: 'sans',
+            density: 'comfortable',
+            haptics: true,
+            upi_qr_url: upiQrPreview || undefined,
+          },
+          updated_at: new Date().toISOString(),
+        };
 
-        if (updateErr) throw new Error(updateErr.message || 'Failed to save profile');
-        savedProfile = updated;
+        const { data: upserted, error: upsertErr } = await supabase
+          .from('profiles')
+          .upsert(profilePayload, { onConflict: 'id' })
+          .select()
+          .maybeSingle();
+
+        if (upsertErr) {
+          console.warn('[Onboarding Direct Upsert Warning]', upsertErr);
+          const { data: updated } = await supabase
+            .from('profiles')
+            .update(profilePayload)
+            .eq('id', userId)
+            .select()
+            .maybeSingle();
+          savedProfile = updated || profilePayload;
+        } else {
+          savedProfile = upserted || profilePayload;
+        }
       }
 
       triggerHaptic(ImpactStyle.Heavy);

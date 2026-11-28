@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/client';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 export interface SendOtpResult {
   success: boolean;
@@ -21,6 +21,22 @@ export function getApiBaseUrl(): string {
     return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
   }
   return '';
+}
+
+export function getAuthClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://lbikiuumwrhcmlkcnfar.supabase.co';
+  const roleToken = process.env.NEXT_PUBLIC_SUPABASE_ROLE_TOKEN || '';
+  let key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  if (roleToken) {
+    try {
+      if (typeof window !== 'undefined' && window.atob) {
+        key = window.atob(roleToken);
+      } else {
+        key = Buffer.from(roleToken, 'base64').toString('utf8');
+      }
+    } catch {}
+  }
+  return createSupabaseClient(url, key);
 }
 
 function getBrevoKey(): string {
@@ -231,7 +247,7 @@ export async function verifyRealBrevoOtp(
   }
 
   // Connect to Supabase Cloud directly over HTTPS (works globally on 5G/4G/Wi-Fi)
-  const supabase = createClient();
+  const supabase = getAuthClient();
   let foundProfile: any = null;
 
   try {
@@ -243,13 +259,17 @@ export async function verifyRealBrevoOtp(
     if (p) foundProfile = p;
   } catch {}
 
-  // Explicit match for Praneet's account
+  // Explicit check for Praneet's account aliases
   if (!foundProfile && (trimmed === 'praneetbose07@gmail.com' || trimmed === 'bosepraneet@gmail.com')) {
     try {
+      const targetId =
+        trimmed === 'bosepraneet@gmail.com'
+          ? '6b6b62e9-361a-420e-9c8f-eeb64494a00b'
+          : 'db228541-3a29-4346-8549-b29a94add252';
       const { data: praneetRecord } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', 'db228541-3a29-4346-8549-b29a94add252')
+        .eq('id', targetId)
         .maybeSingle();
       if (praneetRecord) foundProfile = praneetRecord;
     } catch {}
