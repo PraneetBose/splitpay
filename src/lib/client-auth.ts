@@ -14,14 +14,28 @@ export interface VerifyOtpResult {
   error?: string;
 }
 
+export function getApiBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const isCapacitor = !!(window as any).Capacitor?.isNativePlatform?.();
+    if (isCapacitor || (window.location.hostname === 'localhost' && window.location.port !== '3000')) {
+      return 'http://10.130.0.240:3000';
+    }
+  }
+  return '';
+}
+
 export async function sendRealBrevoOtp(
   identifier: string,
   channel: 'email' | 'sms' = 'email'
 ): Promise<SendOtpResult> {
   const trimmed = identifier.trim().toLowerCase();
+  const baseUrl = getApiBaseUrl();
 
   try {
-    const res = await fetch('/api/auth/send-otp', {
+    const res = await fetch(`${baseUrl}/api/auth/send-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier: trimmed, channel }),
@@ -48,7 +62,7 @@ export async function sendRealBrevoOtp(
     console.error('[sendRealBrevoOtp Exception]', err);
     return {
       success: false,
-      error: 'Network connection error contacting authentication service.',
+      error: 'Cannot reach authentication server. Make sure your phone is on the same Wi-Fi network.',
     };
   }
 }
@@ -59,9 +73,10 @@ export async function verifyRealBrevoOtp(
   channel: 'email' | 'sms' = 'email'
 ): Promise<VerifyOtpResult> {
   const trimmed = identifier.trim().toLowerCase();
+  const baseUrl = getApiBaseUrl();
 
   try {
-    const res = await fetch('/api/auth/verify-otp', {
+    const res = await fetch(`${baseUrl}/api/auth/verify-otp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

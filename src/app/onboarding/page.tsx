@@ -7,6 +7,7 @@ import { User, AtSign, CreditCard, Shield, Camera, ArrowRight, Check, AlertCircl
 import { createClient } from '@/lib/supabase/client';
 import { ImpactStyle } from '@capacitor/haptics';
 import { decodeUpiQrFromImage } from '@/lib/qr-decoder';
+import { getApiBaseUrl } from '@/lib/client-auth';
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function OnboardingPage() {
     setUserId(storedId);
 
     // If profile already exists, prefill (with direct Supabase fallback)
-    fetch(`/api/profile?userId=${storedId}`)
+    fetch(`${getApiBaseUrl()}/api/profile?userId=${storedId}`)
       .then((r) => r.json())
       .then((res) => {
         if (res.success && res.profile) {
@@ -139,7 +140,7 @@ export default function OnboardingPage() {
       let savedProfile: any = null;
 
       try {
-        const res = await fetch('/api/profile', {
+        const res = await fetch(`${getApiBaseUrl()}/api/profile`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
