@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [devCodeHint, setDevCodeHint] = useState<string | null>(null);
 
   // Timer states
   const [countdown, setCountdown] = useState(300); // 5 minutes validity
@@ -63,10 +64,10 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const res = await sendRealBrevoOtp(trimmed);
+      const res = await sendRealBrevoOtp(trimmed, channel);
 
       if (!res.success) {
-        throw new Error(res.error || 'Failed to dispatch verification code to your email.');
+        throw new Error(res.error || 'Failed to dispatch verification code.');
       }
 
       setStep('otp');
@@ -74,11 +75,17 @@ export default function LoginPage() {
       setResendCooldown(45);
       setOtpDigits(['', '', '', '', '', '']);
 
+      if (res.devOtp) {
+        setDevCodeHint(res.devOtp);
+      } else {
+        setDevCodeHint(null);
+      }
+
       setTimeout(() => {
         otpInputRefs.current[0]?.focus();
       }, 100);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Error delivering verification code. Please check your email.');
+      setErrorMsg(err.message || 'Error delivering verification code. Please check your address.');
       triggerHaptic(ImpactStyle.Heavy);
     } finally {
       setIsLoading(false);
@@ -138,23 +145,29 @@ export default function LoginPage() {
     setErrorMsg(null);
 
     try {
-      const result = await verifyRealBrevoOtp(identifier.trim(), otp);
+      const result = await verifyRealBrevoOtp(identifier.trim(), otp, channel);
 
-      if (!result.success || !result.profile) {
+      if (!result.success || !result.userId) {
         throw new Error(result.error || 'Verification code incorrect or expired.');
       }
 
       triggerHaptic(ImpactStyle.Heavy);
 
-      // Persist auth session permanently for daily use
-      const profile = result.profile;
-      localStorage.setItem('splitpay_user_id', profile.id);
-      localStorage.setItem('splitpay_user_profile', JSON.stringify(profile));
+      // Persist user auth session
+      localStorage.setItem('splitpay_user_id', result.userId);
       localStorage.setItem('splitpay_remember_me', 'true');
 
-      router.push('/');
+      if (result.hasProfile && result.profile) {
+        // User has a completed profile -> Go directly to Home
+        localStorage.setItem('splitpay_user_profile', JSON.stringify(result.profile));
+        router.push('/');
+      } else {
+        // New user or incomplete profile -> Route directly to Onboarding to finish registering!
+        localStorage.removeItem('splitpay_user_profile');
+        router.push('/onboarding');
+      }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Verification error. Please check your email.');
+      setErrorMsg(err.message || 'Verification error. Please check your code.');
       triggerHaptic(ImpactStyle.Heavy);
     } finally {
       setIsLoading(false);
@@ -325,6 +338,27 @@ export default function LoginPage() {
                 </button>
               )}
             </div>
+
+            {/* Dev Fallback Quick-Fill */}
+            {devCodeHint && (
+              <div className="p-3 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-between text-xs animate-fade-in">
+                <span className="text-muted font-medium">
+                  Test Code: <strong className="text-accent font-mono text-sm tracking-wider">{devCodeHint}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(ImpactStyle.Light);
+                    const digits = devCodeHint.split('').slice(0, 6);
+                    setOtpDigits(digits);
+                    handleVerifyOtp(devCodeHint);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-accent text-white font-bold text-[11px] shadow hover:opacity-90"
+                >
+                  Quick-Fill &rarr;
+                </button>
+              </div>
+            )}
 
             <div className="flex gap-2">
               <button
