@@ -2,13 +2,23 @@
 import { createClient } from '@/lib/supabase/client';
 import { Profile, Group, SubChannel, MoneyRequest, ChannelMessage } from '@/types/database';
 import { calculateSimplifiedDebts, MemberBalance, SimplifiedTransfer } from '@/lib/debt-simplifier';
+import { Capacitor } from '@capacitor/core';
 
 async function fetchWithTimeout(url: string, options: RequestInit = {}, ms: number = 1800): Promise<Response> {
+  // If running inside native Capacitor (Android/iOS standalone APK), local Next.js API routes are not bundled.
+  // Immediately bypass to direct Supabase Cloud without any delay.
+  if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
+    throw new Error('Capacitor native platform: skipping API route and using direct Supabase Cloud');
+  }
+
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), ms);
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
     clearTimeout(id);
+    if (!response.ok) {
+      throw new Error(`API HTTP error ${response.status}`);
+    }
     return response;
   } catch (err) {
     clearTimeout(id);

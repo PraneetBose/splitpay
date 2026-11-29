@@ -32,6 +32,7 @@ import {
   RotateCw,
   Bell,
   Scale,
+  AlertCircle,
 } from 'lucide-react';
 import { ImpactStyle } from '@capacitor/haptics';
 import {
@@ -59,6 +60,8 @@ export default function DashboardPage() {
   const [createGroupOpen, setCreateGroupOpen] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupDesc, setNewGroupDesc] = useState('');
+  const [isCreatingGroup, setIsCreatingGroup] = useState(false);
+  const [createGroupError, setCreateGroupError] = useState<string | null>(null);
 
   const [addMemberOpen, setAddMemberOpen] = useState(false);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
@@ -205,6 +208,8 @@ export default function DashboardPage() {
     e.preventDefault();
     if (!newGroupName.trim() || !profile) return;
     triggerHaptic(ImpactStyle.Medium);
+    setIsCreatingGroup(true);
+    setCreateGroupError(null);
 
     try {
       const res = await createNewGroupMutation(newGroupName.trim(), newGroupDesc.trim() || null, profile.id);
@@ -214,13 +219,20 @@ export default function DashboardPage() {
         setNewGroupName('');
         setNewGroupDesc('');
         triggerHaptic(ImpactStyle.Heavy);
+        await refreshAll(profile.id);
         if (res.group.default_channel_id) {
           router.push(`/channel?id=${res.group.default_channel_id}`);
         }
-        // Group created: stay on dashboard and show the new group in list
+      } else {
+        setCreateGroupError(res.error || 'Failed to create group. Please try again.');
+        triggerHaptic(ImpactStyle.Heavy);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      setCreateGroupError(err.message || 'Error creating group');
+      triggerHaptic(ImpactStyle.Heavy);
+    } finally {
+      setIsCreatingGroup(false);
     }
   };
 
@@ -584,6 +596,13 @@ export default function DashboardPage() {
             </div>
 
             <form onSubmit={handleCreateGroup} className="space-y-3">
+              {createGroupError && (
+                <div className="p-3 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{createGroupError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="text-xs font-semibold text-foreground mb-1 block">Group Name</label>
                 <input
@@ -611,10 +630,17 @@ export default function DashboardPage() {
 
               <button
                 type="submit"
-                disabled={!newGroupName.trim()}
-                className="w-full py-3 rounded-xl bg-accent text-white text-xs font-bold shadow hover:opacity-95 disabled:opacity-50 transition-all"
+                disabled={!newGroupName.trim() || isCreatingGroup}
+                className="w-full py-3 rounded-xl bg-accent text-white text-xs font-bold shadow hover:opacity-95 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
               >
-                Create Group & Sub-Channels
+                {isCreatingGroup ? (
+                  <>
+                    <div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                    <span>Creating Group...</span>
+                  </>
+                ) : (
+                  <span>Create Group & Sub-Channels</span>
+                )}
               </button>
             </form>
           </div>

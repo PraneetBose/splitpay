@@ -77,7 +77,7 @@ export function NotificationWatcher({ currentUserId }: { currentUserId?: string 
           table: 'money_requests',
           filter: `payer_id=eq.${userId}`,
         },
-        async (payload) => {
+        async (payload: any) => {
           const newReq = payload.new as any;
           if (seenNotificationIds.current.has(newReq.id)) return;
           seenNotificationIds.current.add(newReq.id);
@@ -111,7 +111,7 @@ export function NotificationWatcher({ currentUserId }: { currentUserId?: string 
           table: 'notifications',
           filter: `user_id=eq.${userId}`,
         },
-        (payload) => {
+        (payload: any) => {
           const newNotif = payload.new as any;
           if (seenNotificationIds.current.has(newNotif.id)) return;
           seenNotificationIds.current.add(newNotif.id);
@@ -132,7 +132,7 @@ export function NotificationWatcher({ currentUserId }: { currentUserId?: string 
           schema: 'public',
           table: 'channel_messages',
         },
-        async (payload) => {
+        async (payload: any) => {
           const newMsg = payload.new as any;
           if (newMsg.user_id === userId) return; // Do not notify sender
           if (seenNotificationIds.current.has(newMsg.id)) return;

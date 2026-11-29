@@ -124,7 +124,7 @@ export function GroupChatBox({
           table: 'channel_messages',
           filter: `sub_channel_id=eq.${channelId}`,
         },
-        async (payload) => {
+        async (payload: any) => {
           const newMsg = payload.new as ChannelMessage;
           const sender = members.find((m) => m.id === newMsg.user_id);
           const enrichedMsg = {
